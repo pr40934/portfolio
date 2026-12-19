@@ -31,6 +31,17 @@ type Project = {
 // ── Content Data ────────────────────────────────────────────────────────────
 const PROJECTS: Project[] = [
     {
+        title: "Gyftport",
+        description: "Gift card marketplace platform with cross-platform integrations, async order processing, and seamless partner API connectivity.",
+        tech: ["Django", "Next.js", "PostgreSQL", "GraphQL", "Redis", "RabbitMQ", "Celery", "AWS"],
+        highlights: [
+            "Led backend & web platform as Technical Lead",
+            "Built async order processing with Celery & RabbitMQ",
+            "Developed GraphQL & REST APIs for third-party integrations"
+        ],
+        logo: "/logos/gyftport.png"
+    },
+    {
         title: "OneCall AI Onboarding",
         description: "Insurance automation platform for onboarding workflows including biometric verification, interview processing, and automated document generation.",
         tech: ["Django", "Python", "Next.js", "MySQL", "REST API", "JWT Auth"],
@@ -62,17 +73,6 @@ const PROJECTS: Project[] = [
             "Managed AWS EC2, PM2, Nginx & CloudFront deployments"
         ],
         logo: "/logos/hireLines.svg"
-    },
-    {
-        title: "Gyftport",
-        description: "Gift card marketplace platform with cross-platform integrations, async order processing, and seamless partner API connectivity.",
-        tech: ["Django", "Next.js", "PostgreSQL", "GraphQL", "Redis", "RabbitMQ", "Celery", "AWS"],
-        highlights: [
-            "Led backend & web platform as Technical Lead",
-            "Built async order processing with Celery & RabbitMQ",
-            "Developed GraphQL & REST APIs for third-party integrations"
-        ],
-        logo: "/logos/gyftport.png"
     }
 ];
 
