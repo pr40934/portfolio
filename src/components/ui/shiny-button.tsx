@@ -38,7 +38,7 @@ export const ShinyButton = ({ children, className, ...props }: ShinyButtonProps)
             // cast props to any to avoid motion/react types conflict if strictly typed, 
             // but standard button props usually pass fine to motion.button
             className={cn(
-                "group relative rounded-full px-6 py-2 font-normal backdrop-blur-xl transition-all duration-300 ease-in-out hover:scale-[1.03] shadow-[0_8px_20px_rgba(5,36,21,0.25)] hover:shadow-[0_10px_24px_rgba(5,36,21,0.35)] text-[rgb(0,0,0,65%)] dark:text-[rgb(255,255,255,90%)]",
+                "group relative rounded-full px-6 py-2 font-normal md:backdrop-blur-xl transition-all duration-300 ease-in-out hover:scale-[1.03] shadow-[0_8px_20px_rgba(5,36,21,0.25)] hover:shadow-[0_10px_24px_rgba(5,36,21,0.35)] text-[rgb(0,0,0,65%)] dark:text-[rgb(255,255,255,90%)]",
                 "disabled:opacity-50 disabled:pointer-events-none", // Add disabled styles
                 className,
             )}

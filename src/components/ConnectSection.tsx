@@ -44,7 +44,7 @@ export const ConnectSection = () => {
         <section
             ref={containerRef}
             id="connect"
-            className="w-full bg-white/5 backdrop-blur-md border-t border-white/10 pt-20 pb-10 px-4 md:px-8 z-20 flex flex-col justify-between min-h-[80vh]"
+            className="w-full bg-white/[0.07] md:bg-white/5 md:backdrop-blur-md border-t border-white/10 pt-20 pb-10 px-4 md:px-8 z-20 flex flex-col justify-between min-h-[80vh]"
         >
             <div className="max-w-7xl mx-auto w-full flex flex-col gap-12">
 

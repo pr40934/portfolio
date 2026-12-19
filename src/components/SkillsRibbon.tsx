@@ -1,6 +1,7 @@
 import React, { useRef } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { Cpu, MonitorSmartphone, Cloud, Settings, Key, Database } from "lucide-react";
+import { useIsMobile } from "@/lib/use-device";
 
 // Original SKILLS_DATA
 const SKILLS_DATA = [
@@ -200,9 +201,9 @@ function getColorClasses(accent: string) {
             border: 'border-emerald-500/20 hover:border-emerald-400/50',
             dot: 'bg-emerald-500 shadow-[0_0_12px_#10b981,0_0_20px_rgba(16,185,129,0.4)]',
             text: 'text-emerald-400',
-            bg: 'bg-emerald-950/25 hover:bg-emerald-950/40 border border-emerald-500/20 hover:border-emerald-400/50 backdrop-blur-xl shadow-[0_4px_24px_rgba(0,0,0,0.3)]',
+            bg: 'bg-emerald-950/25 hover:bg-emerald-950/40 border border-emerald-500/20 hover:border-emerald-400/50 md:backdrop-blur-xl md:shadow-[0_4px_24px_rgba(0,0,0,0.3)]',
             categoryBorder: 'border border-emerald-500/40 shadow-[0_0_20px_rgba(16,185,129,0.25),inset_0_1px_2px_rgba(255,255,255,0.15)]',
-            categoryBg: 'bg-emerald-950/45 hover:bg-emerald-950/60 backdrop-blur-xl',
+            categoryBg: 'bg-emerald-950/45 hover:bg-emerald-950/60 md:backdrop-blur-xl',
             line: 'from-emerald-500/50 to-transparent'
         };
     } else if (accent.includes('teal')) {
@@ -210,9 +211,9 @@ function getColorClasses(accent: string) {
             border: 'border-teal-500/20 hover:border-teal-400/50',
             dot: 'bg-teal-500 shadow-[0_0_12px_#14b8a6,0_0_20px_rgba(20,184,166,0.4)]',
             text: 'text-teal-400',
-            bg: 'bg-teal-950/25 hover:bg-teal-950/40 border border-teal-500/20 hover:border-teal-400/50 backdrop-blur-xl shadow-[0_4px_24px_rgba(0,0,0,0.3)]',
+            bg: 'bg-teal-950/25 hover:bg-teal-950/40 border border-teal-500/20 hover:border-teal-400/50 md:backdrop-blur-xl md:shadow-[0_4px_24px_rgba(0,0,0,0.3)]',
             categoryBorder: 'border border-teal-500/40 shadow-[0_0_20px_rgba(20,184,166,0.25),inset_0_1px_2px_rgba(255,255,255,0.15)]',
-            categoryBg: 'bg-teal-950/45 hover:bg-teal-950/60 backdrop-blur-xl',
+            categoryBg: 'bg-teal-950/45 hover:bg-teal-950/60 md:backdrop-blur-xl',
             line: 'from-teal-500/50 to-transparent'
         };
     } else {
@@ -221,9 +222,9 @@ function getColorClasses(accent: string) {
             border: 'border-cyan-500/20 hover:border-cyan-400/50',
             dot: 'bg-cyan-500 shadow-[0_0_12px_#06b6d4,0_0_20px_rgba(6,182,212,0.4)]',
             text: 'text-cyan-400',
-            bg: 'bg-cyan-950/25 hover:bg-cyan-950/40 border border-cyan-500/20 hover:border-cyan-400/50 backdrop-blur-xl shadow-[0_4px_24px_rgba(0,0,0,0.3)]',
+            bg: 'bg-cyan-950/25 hover:bg-cyan-950/40 border border-cyan-500/20 hover:border-cyan-400/50 md:backdrop-blur-xl md:shadow-[0_4px_24px_rgba(0,0,0,0.3)]',
             categoryBorder: 'border border-cyan-500/40 shadow-[0_0_20px_rgba(6,182,212,0.25),inset_0_1px_2px_rgba(255,255,255,0.15)]',
-            categoryBg: 'bg-cyan-950/45 hover:bg-cyan-950/60 backdrop-blur-xl',
+            categoryBg: 'bg-cyan-950/45 hover:bg-cyan-950/60 md:backdrop-blur-xl',
             line: 'from-cyan-500/50 to-transparent'
         };
     }
@@ -231,6 +232,8 @@ function getColorClasses(accent: string) {
 
 export function SkillsRibbon() {
     const containerRef = useRef<HTMLDivElement>(null);
+    // ~43 badges: on phones, skip blur filters and re-running entry springs on every pass
+    const isMobile = useIsMobile();
 
     // Ribbon draws as you scroll down the container
     const { scrollYProgress } = useScroll({
@@ -277,7 +280,7 @@ export function SkillsRibbon() {
                             <feGaussianBlur stdDeviation="5" />
                         </filter>
                         <mask id="beamRevealMask">
-                            <motion.rect x="-20" y="-10" width="140" fill="white" style={{ height: maskHeight }} filter="url(#maskBlur)" />
+                            <motion.rect x="-20" y="-10" width="140" fill="white" style={{ height: maskHeight }} filter={isMobile ? undefined : "url(#maskBlur)"} />
                         </mask>
                     </defs>
 
@@ -327,7 +330,7 @@ export function SkillsRibbon() {
                             <motion.div
                                 initial={{ opacity: 0, x: isLeft ? -25 : 25, scale: 0.9 }}
                                 whileInView={{ opacity: 1, x: 0, scale: 1 }}
-                                viewport={{ once: false, amount: 0.1, margin: "-10%" }}
+                                viewport={{ once: isMobile, amount: 0.1, margin: "-10%" }}
                                 transition={{ type: "spring", stiffness: 100, damping: 15 }}
                                 className={`absolute flex items-center -translate-y-1/2 pointer-events-auto ${isLeft
                                         ? 'right-[8px] md:right-[14px] flex-row-reverse text-right'

@@ -1,13 +1,12 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import { useState, type ReactNode } from "react";
 import { AuroraBackground } from "@/components/ui/aurora-background";
 import { StarsBackground } from "@/components/ui/stars-background";
 import { Component as EtheralShadow } from "@/components/ui/etheral-shadow";
 
 import { NavBar } from "@/components/ui/nav-bar";
 import { ShinyButton } from "@/components/ui/shiny-button";
-import { ResumePreview } from "@/components/ui/resume-preview";
 import { RevealCard } from "@/components/ui/reveal-card";
 import { RevealGrid } from "@/components/ui/reveal-grid";
 import { motion } from "framer-motion";
@@ -17,6 +16,7 @@ import { GlowCursor } from "@/components/GlowCursor";
 import { SkillsRibbon } from "@/components/SkillsRibbon";
 import { ConnectSection } from "@/components/ConnectSection";
 import { ReactLenis } from 'lenis/react';
+import { useFinePointer } from "@/lib/use-device";
 
 // ── Types ───────────────────────────────────────────────────────────────────
 type Project = {
@@ -86,9 +86,9 @@ const SectionHeader = ({ title, subtitle }: { title: string; subtitle?: string }
 
 // ── Main Page ───────────────────────────────────────────────────────────────
 export function LandingPage() {
-    const fileInputRef = useRef<HTMLInputElement | null>(null);
     const [showResume, setShowResume] = useState(false);
-    const [selectedResumeFile, setSelectedResumeFile] = useState<File | null>(null);
+    // Desktop-only extras (smooth-scroll hijack + custom cursor) cost a lot on phones
+    const finePointer = useFinePointer();
 
 
 
@@ -102,17 +102,9 @@ export function LandingPage() {
         }
     };
 
-    const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-        const file = event.target.files?.[0];
-        if (file) {
-            setSelectedResumeFile(file);
-            setShowResume(true);
-        }
-    };
-
     return (
-        <ReactLenis root>
-            <GlowCursor />
+        <MaybeLenis enabled={finePointer}>
+            {finePointer && <GlowCursor />}
 
             {/* ── Resume Modal ── */}
             {showResume && (
@@ -184,7 +176,6 @@ export function LandingPage() {
                         <EtheralShadow
                             sizing="fill"
                             color="rgba(255, 255, 255, 0)"
-                            animation={{ scale: 100, speed: 90 }}
                             noise={{ opacity: 0.7, scale: 1.2 }}
                         />
                     </div>
@@ -221,12 +212,12 @@ export function LandingPage() {
                         </p>
                         <div className="flex gap-4 mt-4">
                             <a href="https://github.com/pr40934" target="_blank" rel="noreferrer">
-                                <ShinyButton className="!p-3 border border-white/10 bg-white/5 backdrop-blur-md !rounded-2xl"><Github size={20} /></ShinyButton>
+                                <ShinyButton className="!p-3 border border-white/10 bg-white/5 md:backdrop-blur-md !rounded-2xl"><Github size={20} /></ShinyButton>
                             </a>
                             <a href="https://www.linkedin.com/in/pratap-raju/" target="_blank" rel="noreferrer">
-                                <ShinyButton className="!p-3 border border-white/10 bg-white/5 backdrop-blur-md !rounded-2xl"><Linkedin size={20} /></ShinyButton>
+                                <ShinyButton className="!p-3 border border-white/10 bg-white/5 md:backdrop-blur-md !rounded-2xl"><Linkedin size={20} /></ShinyButton>
                             </a>
-                            <ShinyButton onClick={handleResumeClick} className="font-Turbine tracking-widest text-xs uppercase px-8 border border-white/10 bg-white/5 backdrop-blur-md !rounded-2xl">
+                            <ShinyButton onClick={handleResumeClick} className="font-Turbine tracking-widest text-xs uppercase px-8 border border-white/10 bg-white/5 md:backdrop-blur-md !rounded-2xl">
                                 View Full CV
                             </ShinyButton>
                         </div>
@@ -243,7 +234,7 @@ export function LandingPage() {
                                 <RevealCard
                                     key={project.title}
                                     maskSize={280}
-                                    className="flex flex-col gap-4 bg-white/5 backdrop-blur-md p-6"
+                                    className="flex flex-col gap-4 bg-white/[0.07] md:bg-white/5 md:backdrop-blur-md p-6"
                                 >
                                     <div className="flex justify-between items-start">
                                         <div className="w-12 h-12 overflow-hidden flex items-center justify-center">
@@ -297,40 +288,12 @@ export function LandingPage() {
 
                 <ConnectSection />
 
-                {/* Resume Preview Modal (Overlay) */}
-                {showResume && selectedResumeFile && (
-                    <motion.div
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
-                    >
-                        <div className="w-full max-w-5xl bg-zinc-900 rounded-3xl border border-white/10 flex flex-col h-[90vh]">
-                            <div className="flex items-center justify-between p-6 border-b border-white/5">
-                                <h3 className="text-lg font-Turbine tracking-widest uppercase text-white/60">Resume Preview</h3>
-                                <button
-                                    onClick={() => setShowResume(false)}
-                                    className="p-2 hover:bg-white/10 rounded-full transition-colors"
-                                >
-                                    <X size={24} />
-                                </button>
-                            </div>
-                            <div className="flex-1 overflow-hidden p-4">
-                                <ResumePreview file={selectedResumeFile} />
-                            </div>
-                        </div>
-                    </motion.div>
-                )}
-
-                <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept=".pdf"
-                    className="hidden"
-                    onChange={handleFileChange}
-                />
-
-
             </div>
-        </ReactLenis>
+        </MaybeLenis>
     );
+}
+
+// Lenis runs its own rAF loop every frame; on touch devices native scrolling is smoother.
+function MaybeLenis({ enabled, children }: { enabled: boolean; children: ReactNode }) {
+    return enabled ? <ReactLenis root>{children}</ReactLenis> : <>{children}</>;
 }
