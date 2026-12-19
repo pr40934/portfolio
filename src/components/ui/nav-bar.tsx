@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 
 // ── Smooth scroll + close after arrival ─────────────────────────────────────
 function scrollToSectionThenClose(href: string, onClose?: () => void) {
@@ -175,20 +175,20 @@ export const NavBar = () => {
   return (
     <div ref={wrapperRef} className="relative h-11 flex justify-center z-50">
       {/*
-        ONE container — layout animation smoothly grows from pill → full panel.
-        We fix the crescent layout shift / clipping bug by animating the borderRadius
-        property dynamically rather than using a static style override.
+        ONE container. Height is animated explicitly (0 ↔ auto) instead of using
+        Framer's `layout`: `layout` snapped shut in a single frame on close (the panel
+        unmounts after its exit animation without a re-render) and nudged the pill
+        sideways by a few px on open. Width never changes now, so the pill stays put.
       */}
       <motion.div
-        layout
-        transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-        animate={{
-          borderRadius: 24,
-          backgroundColor: open ? "#eceeed" : "transparent",
-        }}
-        className={`absolute top-0 left-1/2 -translate-x-1/2 overflow-hidden ${
-          open ? "shadow-2xl" : ""
-        }`}
+        initial={false}
+        animate={{ backgroundColor: open ? "rgba(236,238,237,1)" : "rgba(236,238,237,0)" }}
+        // On close, keep the background until the panel has mostly collapsed
+        transition={{ duration: 0.25, delay: open ? 0 : 0.22, ease: "easeOut" }}
+        // Own compositor layer: the open/close animation repaints only the menu,
+        // not the page content behind it
+        style={{ borderRadius: 24, willChange: "transform" }}
+        className={`absolute top-0 left-1/2 -translate-x-1/2 overflow-hidden ${open ? "shadow-2xl" : ""}`}
       >
         {/* ── Pill row — always at top of container ── */}
         <div className="p-3 w-fit">
@@ -248,43 +248,47 @@ export const NavBar = () => {
         </div>
 
         {/* ── Panel content — fades in inside the same container ── */}
-        <AnimatePresence>
-          {open && (
-            <motion.div
-              key="panel-body"
-              variants={containerVariants}
-              initial="hidden"
-              animate="visible"
-              exit="exit"
-            >
-              {/* Menu */}
-              <motion.div variants={itemVariants} className="px-7 pt-2 pb-5">
-                <p className="text-[10px] font-Turbine tracking-[0.3em] text-black/40 uppercase mb-4">Menu</p>
-                <nav className="flex flex-col">
-                  {navLinks.map((link) => (
-                    <HoverLink key={link.href} href={link.href} onClose={close}
-                      className="text-[1.75rem] font-Case font-bold text-[#052415] py-1 leading-tight">
-                      {link.label}
-                    </HoverLink>
-                  ))}
-                </nav>
-              </motion.div>
+        <motion.div
+          initial={false}
+          animate={{ height: open ? "auto" : 0 }}
+          transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+          // w-0 + min-w-full: the panel takes the pill's width and never widens the container
+          className="w-0 min-w-full overflow-hidden"
+        >
+          {/* Always mounted (no React mount cost on tap); `inert` keeps hidden links unfocusable */}
+          <motion.div
+                variants={containerVariants}
+                initial={false}
+                animate={open ? "visible" : "exit"}
+                inert={!open}
+              >
+                {/* Menu */}
+                <motion.div variants={itemVariants} className="px-6 pt-2 pb-5">
+                  <p className="text-[10px] font-Turbine tracking-[0.3em] text-black/40 uppercase mb-4">Menu</p>
+                  <nav className="flex flex-col">
+                    {navLinks.map((link) => (
+                      <HoverLink key={link.href} href={link.href} onClose={close}
+                        className="text-[1.75rem] font-Case font-bold text-[#052415] py-1 leading-tight">
+                        {link.label}
+                      </HoverLink>
+                    ))}
+                  </nav>
+                </motion.div>
 
-              {/* Social */}
-              <motion.div variants={itemVariants} className="px-7 pt-5 pb-7">
-                <p className="text-[10px] font-Turbine tracking-[0.3em] text-black/40 uppercase mb-3">Social media</p>
-                <div className="flex flex-col gap-1">
-                  {socialLinks.map((link) => (
-                    <HoverLink key={link.href} href={link.href} onClose={close}
-                      className="text-sm font-Case font-bold text-[#052415] py-0.5 leading-tight">
-                      {link.label}
-                    </HoverLink>
-                  ))}
-                </div>
+                {/* Social */}
+                <motion.div variants={itemVariants} className="px-6 pt-5 pb-7">
+                  <p className="text-[10px] font-Turbine tracking-[0.3em] text-black/40 uppercase mb-3">Social media</p>
+                  <div className="flex flex-col gap-1">
+                    {socialLinks.map((link) => (
+                      <HoverLink key={link.href} href={link.href} onClose={close}
+                        className="text-sm font-Case font-bold text-[#052415] py-0.5 leading-tight">
+                        {link.label}
+                      </HoverLink>
+                    ))}
+                  </div>
+                </motion.div>
               </motion.div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+        </motion.div>
       </motion.div>
     </div>
   );

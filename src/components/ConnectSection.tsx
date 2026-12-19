@@ -108,12 +108,12 @@ export const ConnectSection = () => {
                             <span className="font-Turbine text-xs tracking-widest text-white/50 uppercase">
                                 Drop me a line
                             </span>
-                            <div className="flex items-center justify-between">
-                                <span className="text-3xl md:text-5xl font-Case tracking-tight text-white group-hover:text-emerald-400 transition-colors duration-500">
+                            <div className="flex items-center justify-between gap-4">
+                                <span className="min-w-0 break-all text-[clamp(1.1rem,5.6vw,1.875rem)] md:text-5xl font-Case tracking-tight text-white group-hover:text-emerald-400 transition-colors duration-500">
                                     pr4093403@gmail.com
                                 </span>
-                                <div className="w-12 h-12 rounded-full border border-white/20 flex items-center justify-center bg-white/5 group-hover:bg-emerald-500 group-hover:border-emerald-500 transition-colors duration-500">
-                                    <ArrowUpRight className="w-6 h-6 text-white group-hover:rotate-45 transition-transform duration-500" />
+                                <div className="shrink-0 w-10 h-10 md:w-12 md:h-12 rounded-full border border-white/20 flex items-center justify-center bg-white/5 group-hover:bg-emerald-500 group-hover:border-emerald-500 transition-colors duration-500">
+                                    <ArrowUpRight className="w-5 h-5 md:w-6 md:h-6 text-white group-hover:rotate-45 transition-transform duration-500" />
                                 </div>
                             </div>
                         </a>
