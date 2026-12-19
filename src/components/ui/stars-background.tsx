@@ -64,39 +64,30 @@ export const StarsBackground: React.FC<StarBackgroundProps> = ({
     );
 
     useEffect(() => {
-        const updateStars = () => {
-            if (canvasRef.current) {
-                const canvas = canvasRef.current;
-                const ctx = canvas.getContext("2d");
-                if (!ctx) return;
+        const canvas = canvasRef.current;
+        if (!canvas) return;
+        let lastW = 0;
+        let lastH = 0;
 
-                const { width, height } = canvas.getBoundingClientRect();
-                canvas.width = width;
-                canvas.height = height;
-                setStars(generateStars(width, height));
-            }
+        const updateStars = () => {
+            const { width, height } = canvas.getBoundingClientRect();
+            // Mobile browsers resize the viewport when the URL bar shows/hides while
+            // scrolling. Only regenerate stars when the size really changes, otherwise
+            // every scroll direction change re-created all stars and re-rendered React.
+            if (Math.abs(width - lastW) < 1 && Math.abs(height - lastH) < 120) return;
+            lastW = width;
+            lastH = height;
+            canvas.width = width;
+            canvas.height = height;
+            setStars(generateStars(width, height));
         };
 
         updateStars();
 
         const resizeObserver = new ResizeObserver(updateStars);
-        if (canvasRef.current) {
-            resizeObserver.observe(canvasRef.current);
-        }
-
-        return () => {
-            if (canvasRef.current) {
-                resizeObserver.unobserve(canvasRef.current);
-            }
-        };
-    }, [
-        starDensity,
-        allStarsTwinkle,
-        twinkleProbability,
-        minTwinkleSpeed,
-        maxTwinkleSpeed,
-        generateStars,
-    ]);
+        resizeObserver.observe(canvas);
+        return () => resizeObserver.disconnect();
+    }, [generateStars]);
 
     useEffect(() => {
         const canvas = canvasRef.current;
@@ -105,31 +96,41 @@ export const StarsBackground: React.FC<StarBackgroundProps> = ({
         const ctx = canvas.getContext("2d");
         if (!ctx) return;
 
-        let animationFrameId: number;
+        let animationFrameId = 0;
+        let last = 0;
+        // Twinkle cycles are 3-5s long, so ~20fps looks identical and costs a third.
+        const FRAME_MS = 50;
+        const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-        const render = () => {
+        const draw = (now: number) => {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
-            stars.forEach((star) => {
+            ctx.fillStyle = "#fff";
+            for (const star of stars) {
+                ctx.globalAlpha =
+                    star.twinkleSpeed !== null && !reduceMotion
+                        ? 0.5 + Math.abs(Math.sin((now * 0.001) / star.twinkleSpeed) * 0.5)
+                        : star.opacity;
                 ctx.beginPath();
                 ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
-                ctx.fillStyle = `rgba(255, 255, 255, ${star.opacity})`;
                 ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+        };
 
-                if (star.twinkleSpeed !== null) {
-                    star.opacity =
-                        0.5 +
-                        Math.abs(Math.sin((Date.now() * 0.001) / star.twinkleSpeed) * 0.5);
-                }
-            });
-
+        const render = (now: number) => {
             animationFrameId = requestAnimationFrame(render);
+            if (document.hidden || now - last < FRAME_MS) return;
+            last = now;
+            draw(now);
         };
 
-        render();
+        if (reduceMotion) {
+            draw(performance.now());
+        } else {
+            animationFrameId = requestAnimationFrame(render);
+        }
 
-        return () => {
-            cancelAnimationFrame(animationFrameId);
-        };
+        return () => cancelAnimationFrame(animationFrameId);
     }, [stars]);
 
     return (

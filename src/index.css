@@ -6,6 +6,7 @@
   src: url("/fonts/Fontwerk_Trial_Fonts/Case/TRIALS/WEB/VAR/FwTRIAL-CaseVAR.woff2") format("woff2-variations");
   font-weight: 100 900;
   font-style: normal italic;
+  font-display: swap;
 }
 
 @font-face {
@@ -13,6 +14,7 @@
   src: url("/fonts/Fontwerk_Trial_Fonts/Turbine/TRIALS/WEB/VAR/FwTRIAL-TurbineVAR.woff2") format("woff2-variations");
   font-weight: 100 900;
   font-style: normal italic;
+  font-display: swap;
 }
 
 
@@ -22,6 +24,7 @@
   font-weight: 100 900;
   /* only if font is variable */
   font-style: normal;
+  font-display: swap;
 }
 
 

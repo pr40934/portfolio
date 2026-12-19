@@ -17,15 +17,12 @@ export const GlowCursor = () => {
         const handleMouseMove = (e: MouseEvent) => {
             mouseX.set(e.clientX);
             mouseY.set(e.clientY);
-            if (!isVisible) setIsVisible(true);
+            setIsVisible(true);
 
             // Detect if the mouse is over a clickable element
             const target = e.target as HTMLElement;
-            const isClickable = 
-                window.getComputedStyle(target).cursor === 'pointer' || 
-                target.closest('a') !== null || 
-                target.closest('button') !== null;
-            
+            // closest() is cheap; getComputedStyle on every mousemove forced style recalcs
+            const isClickable = target.closest?.('a, button, [role="button"], label, select') != null;
             setIsHovering(isClickable);
         };
 
@@ -50,7 +47,7 @@ export const GlowCursor = () => {
             document.body.style.cursor = "auto";
             document.head.removeChild(style);
         };
-    }, [mouseX, mouseY, isVisible]);
+    }, [mouseX, mouseY]);
 
     if (typeof window === "undefined") return null;
 

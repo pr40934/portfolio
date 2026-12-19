@@ -272,7 +272,7 @@ export function ExperienceSection({ scrollContainerRef }: ExperienceSectionProps
                                 {/* Ambient Glow */}
                                 <div className="hidden md:block absolute -inset-1 rounded-3xl bg-gradient-to-r from-emerald-500/10 to-transparent blur-2xl opacity-40 pointer-events-none select-none" />
 
-                                <div className="relative overflow-hidden rounded-2xl md:rounded-3xl border border-zinc-800/40 bg-zinc-950/60 md:bg-zinc-950/20 backdrop-blur-md md:backdrop-blur-xl p-4 md:p-8 xl:p-12 shadow-[0_25px_60px_rgba(0,0,0,0.9)]">
+                                <div className="relative overflow-hidden rounded-2xl md:rounded-3xl border border-zinc-800/40 bg-zinc-950/80 md:bg-zinc-950/20 md:backdrop-blur-xl p-4 md:p-8 xl:p-12 md:shadow-[0_25px_60px_rgba(0,0,0,0.9)]">
                                     <AnimatePresence mode="wait">
                                         <motion.div
                                             key={activeIndex}

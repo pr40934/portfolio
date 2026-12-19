@@ -14,50 +14,51 @@ export function RevealGrid({ children, className = "", maskSize = 220 }: RevealG
     const mousePosRef = useRef({ x: -9999, y: -9999, active: false });
     const scrollPosRef = useRef({ leftX: -9999, centerX: -9999, rightX: -9999, y: -9999, active: false });
 
-    // Central function to update all 4 mask gradients (1 for mouse, 3 for scroll: left, center, right)
-    const updateMasks = useCallback(() => {
+    const rafRef = useRef(0);
+
+    // Central function to update all 4 mask gradients (1 for mouse, 3 for scroll: left, center, right).
+    // All layout reads happen first, then all style writes, so the browser lays out once per frame
+    // instead of once per card (read/write interleaving caused forced reflows while scrolling).
+    const applyMasks = useCallback(() => {
+        rafRef.current = 0;
         const container = containerRef.current;
         if (!container) return;
 
-        const overlays = container.querySelectorAll<HTMLElement>("[data-reveal-overlay]");
-        overlays.forEach((overlay) => {
-            const oRect = overlay.getBoundingClientRect();
-            
-            // 1. Mouse Mask
-            let pos1 = "-9999px -9999px";
-            if (mousePosRef.current.active) {
-                const mx = mousePosRef.current.x - oRect.left;
-                const my = mousePosRef.current.y - oRect.top;
-                pos1 = `${mx - maskSize / 2}px ${my - maskSize / 2}px`;
+        const overlays = Array.from(container.querySelectorAll<HTMLElement>("[data-reveal-overlay]"));
+        const cRect = container.getBoundingClientRect();
+        const rects = overlays.map((o) => o.getBoundingClientRect());
+        const mouse = mousePosRef.current;
+        const scroll = scrollPosRef.current;
+        const half = maskSize / 2;
+        const off = "-9999px -9999px";
+
+        overlays.forEach((overlay, idx) => {
+            const oRect = rects[idx];
+            const pos1 = mouse.active
+                ? `${mouse.x - oRect.left - half}px ${mouse.y - oRect.top - half}px`
+                : off;
+
+            let pos2 = off, pos3 = off, pos4 = off;
+            if (scroll.active) {
+                const sy = cRect.top + scroll.y - oRect.top - half;
+                pos2 = `${cRect.left + scroll.leftX - oRect.left - half}px ${sy}px`;
+                pos3 = `${cRect.left + scroll.centerX - oRect.left - half}px ${sy}px`;
+                pos4 = `${cRect.left + scroll.rightX - oRect.left - half}px ${sy}px`;
             }
 
-            // 2. Scroll Left | 3. Scroll Center | 4. Scroll Right
-            let pos2 = "-9999px -9999px";
-            let pos3 = "-9999px -9999px";
-            let pos4 = "-9999px -9999px";
-            
-            if (scrollPosRef.current.active) {
-                const cRect = container.getBoundingClientRect();
-                const globalLeftX   = cRect.left + scrollPosRef.current.leftX;
-                const globalCenterX = cRect.left + scrollPosRef.current.centerX;
-                const globalRightX  = cRect.left + scrollPosRef.current.rightX;
-                const globalY       = cRect.top  + scrollPosRef.current.y;
-
-                const lx = globalLeftX   - oRect.left;
-                const cx = globalCenterX - oRect.left;
-                const rx = globalRightX  - oRect.left;
-                const sy = globalY       - oRect.top;
-
-                pos2 = `${lx - maskSize / 2}px ${sy - maskSize / 2}px`;
-                pos3 = `${cx - maskSize / 2}px ${sy - maskSize / 2}px`;
-                pos4 = `${rx - maskSize / 2}px ${sy - maskSize / 2}px`;
-            }
-
-            overlay.style.webkitMaskPosition = `${pos1}, ${pos2}, ${pos3}, ${pos4}`;
-            overlay.style.maskPosition       = `${pos1}, ${pos2}, ${pos3}, ${pos4}`;
-            overlay.style.opacity            = (mousePosRef.current.active || scrollPosRef.current.active) ? "1" : "0";
+            const value = `${pos1}, ${pos2}, ${pos3}, ${pos4}`;
+            overlay.style.webkitMaskPosition = value;
+            overlay.style.maskPosition = value;
+            overlay.style.opacity = mouse.active || scroll.active ? "1" : "0";
         });
     }, [maskSize]);
+
+    // Coalesce many mouse/scroll events into at most one update per frame
+    const updateMasks = useCallback(() => {
+        if (!rafRef.current) rafRef.current = requestAnimationFrame(applyMasks);
+    }, [applyMasks]);
+
+    useEffect(() => () => cancelAnimationFrame(rafRef.current), []);
 
     const handleMouseMove = useCallback(
         (e: React.MouseEvent<HTMLDivElement>) => {
